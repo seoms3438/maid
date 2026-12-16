@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>주인님 · 메이드카페 대기 예약</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff5f8;--card:#fff;--tx:#3a2a30;--mut:#8a7580;--pk:#ff6fa3;--pk2:#ffd3e3;--ok:#1fa971;--warn:#e8590c;--bd:#f3c9d8}
+@media (prefers-color-scheme:dark){:root{--bg:#241820;--card:#33232d;--tx:#fbeaf1;--mut:#c4a5b4;--pk:#ff7fae;--pk2:#4a2a3a;--bd:#55354a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;line-height:1.5}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+header{text-align:center;padding:20px 8px 8px}
+header .em{font-size:44px}
+h1{margin:4px 0;font-size:28px;color:var(--pk)}
+.intro{color:var(--mut);margin:0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:14px 0}
+h2{font-size:17px;margin:0 0 10px}
+.menu{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--bd)}
+.menu:last-child{border:0}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 4px}
+.row{display:flex;gap:8px}.row>div{flex:1}
+select,input{width:100%;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-size:16px}
+button{border:0;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--pk);color:#fff}
+button.ghost{background:var(--pk2);color:var(--tx)}
+button.ok{background:var(--ok)}button.warn{background:var(--warn)}
+button:disabled{opacity:.5}
+.full{width:100%;margin-top:14px}
+.ticket{text-align:center}
+.no{font-size:64px;font-weight:800;color:var(--pk);line-height:1.1}
+.stat{display:flex;justify-content:space-around;margin-top:10px}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--mut)}
+.called{background:var(--ok);color:#fff;border-radius:18px;padding:18px;text-align:center;font-size:20px;font-weight:800;animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.03)}}
+.msg{color:var(--warn);font-size:14px;min-height:20px;margin-top:8px}
+.q{display:flex;align-items:center;gap:6px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.q:last-child{border:0}
+.q .n{font-weight:800;color:var(--pk);min-width:42px}
+.q .w{flex:1;font-size:14px}
+.q button{padding:8px 10px;font-size:13px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--pk2)}
+.hide{display:none}
+.foot{text-align:center;color:var(--mut);font-size:12px;margin:20px 0}
+.foot a{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="em">🎀</div>
+  <h1 id="bn">주인님</h1>
+  <p class="intro">주인님, 어디 가세요? 여기서 쉬었다 가세요!<br>2학년 6반 메이드카페 · 12/23 오전</p>
+</header>
+
+<div id="cust">
+  <div class="card">
+    <h2>☕ 메뉴 / 코인</h2>
+    <div class="menu"><span>시원짜릿 레몬에이드</span><b>1000코인</b></div>
+    <div class="menu"><span>따끈따끈 핫커피</span><b>500코인</b></div>
+    <div class="menu"><span>주문! 마법의 카레라이스!!</span><b>3000코인</b></div>
+    <p class="intro" style="font-size:13px;margin-top:8px">1회 20분 · 1~5명 이용</p>
+  </div>
+
+  <div id="mine"></div>
+
+  <div class="card" id="form">
+    <h2>📝 줄 서기</h2>
+    <div class="row">
+      <div><label for="g">학년</label><select id="g"></select></div>
+      <div><label for="c">반</label><select id="c"></select></div>
+      <div><label for="b">번호</label><select id="b"></select></div>
+    </div>
+    <label for="p">이용 인원</label>
+    <select id="p"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select>
+    <button class="full" id="go">번호표 받기</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>📣 현재 상황</h2>
+    <div class="stat">
+      <div><b id="s1">-</b><span>호출 중 번호</span></div>
+      <div><b id="s2">-</b><span>대기 팀</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="adm" class="hide">
+  <div class="card">
+    <h2>🛎️ 운영자 호출판</h2>
+    <button class="full ok" id="next">다음 팀 호출 ▶</button>
+    <div class="msg" id="amsg" style="color:var(--mut)"></div>
+  </div>
+  <div class="card"><h2>대기 / 호출 목록</h2><div id="list"></div></div>
+  <button class="ghost full" id="logout">운영자 로그아웃</button>
+</div>
+
+<div id="login" class="card hide">
+  <h2>🔐 운영자 로그인</h2>
+  <label for="em">이메일</label><input id="em" type="email" autocomplete="username">
+  <label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="full" id="lg">로그인</button>
+  <div class="msg" id="lmsg"></div>
+</div>
+
+<div class="foot">알림을 받으려면 이 화면을 켜 두세요 🔔<br><a href="#admin" id="alink">운영자</a></div>
+</div>
+
+<script>
+// Firebase 라이브러리 로더: 한 서버가 막혀 있으면 다음 서버에서 받아옴
+var FB_FILES=['firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js'];
+var FB_BASES=[
+  'https://www.gstatic.com/firebasejs/10.12.2/',
+  'https://cdn.jsdelivr.net/npm/firebase@10.12.2/',
+  'https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/'
+];
+function loadFirebase(done,fail,bi){
+  bi=bi||0;
+  if(bi>=FB_BASES.length){fail();return}
+  var i=0;
+  (function next(){
+    if(i>=FB_FILES.length){done();return}
+    var s=document.createElement('script');
+    s.src=FB_BASES[bi]+FB_FILES[i];
+    s.onload=function(){i++;next()};
+    s.onerror=function(){loadFirebase(done,fail,bi+1)};
+    document.head.appendChild(s);
+  })();
+}
+</script>
+<script>
+// ====== 여기에 Firebase 콘솔의 설정값을 붙여넣으세요 ======
+var firebaseConfig = {
+  apiKey: "AIzaSyBD-lh13W3oI5KfXzdJck1D-zp-790m-O0",
+  authDomain: "maid-booth.firebaseapp.com",
+  databaseURL: "https://maid-booth-default-rtdb.firebaseio.com",
+  projectId: "maid-booth",
+  storageBucket: "maid-booth.firebasestorage.app",
+  messagingSenderId: "85209717098",
+  appId: "1:85209717098:web:c92b7985d3217d58f92d13"
+};
+// 운영자 이메일 (Firebase에서 만든 계정, 보안 규칙의 이메일과 같아야 함)
+var ADMIN_EMAIL = "seoms3438@gmail.com";
+// =====================================================
+var MIN = 20; // 1회 이용 시간(분)
+
+var $ = function(i){return document.getElementById(i)};
+var db, auth, isAdmin = false, rows = [], myNo = null, lastCalled = false, firstLoad = true, prevWaiting = 0;
+
+function opts(sel,n){for(var i=1;i<=n;i++){var o=document.createElement('option');o.value=i;o.textContent=i;sel.appendChild(o);}}
+opts($('g'),3);opts($('c'),12);opts($('b'),40);
+try{myNo=localStorage.getItem('maid_my_no')}catch(e){}
+
+// ---- 소리/진동/알림
+var actx=null;
+function beep(times){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    for(var i=0;i<(times||0);i++){
+      var o=actx.createOscillator(),g=actx.createGain();
+      o.connect(g);g.connect(actx.destination);o.frequency.value=880;
+      var t=actx.currentTime+i*0.4;
+      g.gain.setValueAtTime(0.2,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.3);
+      o.start(t);o.stop(t+0.3);
+    }
+  }catch(e){}
+}
+function alertCalled(){
+  beep(4);
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400])}catch(e){}
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification('🎀 주인님 메이드카페',{body:'차례가 됐어요! 부스로 오세요'})}catch(e){}
+  var t=document.title,n=0,iv=setInterval(function(){document.title=(n++%2)?t:'🔔 차례예요!';if(n>20){clearInterval(iv);document.title=t}},700);
+}
+
+function active(r){return r.status==='waiting'||r.status==='called'}
+
+function render(){
+  var all=rows.slice().sort(function(a,b){return a.no-b.no});
+  var act=all.filter(active);
+  var waiting=all.filter(function(r){return r.status==='waiting'});
+  var calledList=all.filter(function(r){return r.status==='called'});
+  $('s1').textContent=calledList.length?calledList.map(function(r){return r.no}).join(', '):'-';
+  $('s2').textContent=waiting.length;
+
+  var me=null;
+  if(myNo){me=all.find(function(r){return String(r.no)===String(myNo)})}
+  var box=$('mine');box.textContent='';
+  if(me&&active(me)){
+    $('form').classList.add('hide');
+    var ahead=waiting.filter(function(r){return r.no<me.no}).length;
+    if(me.status==='called'){
+      var d=document.createElement('div');d.className='called';
+      d.textContent='🔔 '+me.no+'번 차례예요! 지금 부스로 오세요!';
+      box.appendChild(d);
+      if(!lastCalled){alertCalled();lastCalled=true}
+    }else{
+      lastCalled=false;
+      var c=document.createElement('div');c.className='card ticket';
+      var h=document.createElement('div');h.textContent='내 번호표 ('+me.grade+'학년 '+me.cls+'반 '+me.num+'번 · '+me.people+'명)';
+      var n=document.createElement('div');n.className='no';n.textContent=me.no+'번';
+      var s=document.createElement('div');s.className='stat';
+      s.innerHTML='<div><b></b><span>내 앞 대기 팀</span></div><div><b></b><span>예상 대기(분)</span></div>';
+      s.querySelectorAll('b')[0].textContent=ahead;
+      s.querySelectorAll('b')[1].textContent='약 '+(ahead*MIN);
+      var bt=document.createElement('button');bt.className='ghost full';bt.textContent='🔔 알림 허용하기';
+      bt.onclick=function(){beep(1);try{Notification.requestPermission()}catch(e){}bt.textContent='소리·알림 준비 완료 ✓'};
+      var cn=document.createElement('button');cn.className='ghost full';cn.textContent='줄 취소하기';
+      cn.onclick=function(){if(confirm('줄을 취소할까요?'))db.ref('queue/'+me.no+'/status').set('cancelled')};
+      c.append(h,n,s,bt,cn);box.appendChild(c);
+    }
+  }else{
+    lastCalled=false;
+    $('form').classList.remove('hide');
+    if(me&&me.status==='done'){
+      var dn=document.createElement('div');dn.className='card ticket';dn.textContent='입장 완료! 즐거운 시간 보내세요 🎀';box.appendChild(dn);
+    }
+  }
+
+  if(isAdmin){
+    var L=$('list');L.textContent='';
+    if(!act.length){L.textContent='대기 중인 팀이 없어요.'}
+    act.forEach(function(r){
+      var d=document.createElement('div');d.className='q';
+      var n=document.createElement('span');n.className='n';n.textContent=r.no+'번';
+      var w=document.createElement('span');w.className='w';
+      w.textContent=r.grade+'학년 '+r.cls+'반 '+r.num+'번 · '+r.people+'명';
+      var tg=document.createElement('span');tg.className='tag';tg.textContent=r.status==='called'?'호출됨':'대기';
+      d.append(n,w,tg);
+      if(r.status==='waiting'){var b1=document.createElement('button');b1.textContent='호출';b1.onclick=function(){setStatus(r.no,'called')};d.appendChild(b1)}
+      var b2=document.createElement('button');b2.className='ok';b2.textContent='입장';b2.onclick=function(){setStatus(r.no,'done')};
+      var b3=document.createElement('button');b3.className='warn';b3.textContent='✕';b3.onclick=function(){setStatus(r.no,'cancelled')};
+      d.append(b2,b3);L.appendChild(d);
+    });
+    $('amsg').textContent='대기 '+waiting.length+'팀 · 호출 중 '+calledList.length+'팀';
+    if(!firstLoad&&waiting.length>prevWaiting)beep(2);
+    prevWaiting=waiting.length;
+  }
+  firstLoad=false;
+}
+
+function setStatus(no,st){
+  db.ref('queue/'+no+'/status').set(st).catch(function(e){alert('처리 실패: '+e.message)});
+}
+
+// ---- 번호표 받기 (번호는 서버에서 1씩 증가)
+$('go').onclick=function(){
+  var msg=$('msg');msg.textContent='';beep(0);
+  var g=+$('g').value,c=+$('c').value,b=+$('b').value,p=+$('p').value;
+  var key=g+'-'+c+'-'+b;
+  var dup=rows.find(function(r){return r.key===key&&active(r)});
+  if(dup){myNo=dup.no;try{localStorage.setItem('maid_my_no',myNo)}catch(e){}render();return}
+  $('go').disabled=true;
+  db.ref('counter').transaction(function(n){return (n||0)+1}).then(function(res){
+    if(!res.committed)throw new Error('다시 시도해 주세요');
+    var no=res.snapshot.val();
+    return db.ref('queue/'+no).set({no:no,grade:g,cls:c,num:b,people:p,key:key,status:'waiting',createdAt:Date.now()}).then(function(){
+      myNo=no;try{localStorage.setItem('maid_my_no',no)}catch(e){}
+      try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+    });
+  }).catch(function(e){msg.textContent='등록 실패: '+e.message}).then(function(){$('go').disabled=false});
+};
+
+$('next').onclick=function(){
+  var w=rows.filter(function(r){return r.status==='waiting'}).sort(function(a,b){return a.no-b.no});
+  if(!w.length){$('amsg').textContent='대기 중인 팀이 없어요.';return}
+  setStatus(w[0].no,'called');beep(0);
+};
+
+// ---- 운영자 로그인
+function showAdminLink(){$('login').classList.toggle('hide',location.hash!=='#admin'||isAdmin)}
+window.addEventListener('hashchange',showAdminLink);
+$('lg').onclick=function(){
+  $('lmsg').textContent='';
+  auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(function(e){$('lmsg').textContent='로그인 실패: '+e.message});
+};
+$('logout').onclick=function(){auth.signOut()};
+
+function init(){
+  if(firebaseConfig.apiKey.indexOf('여기에')===0){
+    $('msg').textContent='Firebase 설정값이 아직 입력되지 않았어요. (index.html 위쪽 firebaseConfig)';return;
+  }
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.database();auth=firebase.auth();
+  db.ref('queue').on('value',function(s){
+    rows=[];s.forEach(function(ch){rows.push(ch.val())});render();
+  },function(e){$('msg').textContent='연결 오류: '+e.message});
+  auth.onAuthStateChanged(function(u){
+    isAdmin=!!(u&&u.email&&u.email.toLowerCase()===ADMIN_EMAIL.toLowerCase());
+    $('adm').classList.toggle('hide',!isAdmin);
+    $('cust').classList.toggle('hide',isAdmin);
+    showAdminLink();render();
+  });
+}
+showAdminLink();
+render();
+loadFirebase(init,function(){
+  $('msg').textContent='Firebase 파일을 불러오지 못했어요. 인터넷(와이파이)이나 광고 차단 확장 프로그램을 확인해 주세요.';
+});
+</script>
+</body>
+</html>
