@@ -277,7 +277,7 @@ $('lg').onclick=function(){
 $('logout').onclick=function(){auth.signOut()};
 
 function init(){
-  if(firebaseConfig.apiKey.indexOf('여기에')===0){
+  if(firebaseConfig.apiKey.indexOf('AIzaSyBD-lh13W3oI5KfXzdJck1D-zp-79Om-O0')===0){
     $('msg').textContent='Firebase 설정값이 아직 입력되지 않았어요. (index.html 위쪽 firebaseConfig)';return;
   }
   firebase.initializeApp(firebaseConfig);
